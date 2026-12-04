@@ -46,10 +46,16 @@ const LS = k => 'mcTalks_' + k;
 const LSx = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 /* rodando dentro do Claude (artifact)? Lá a IA e o download vêm do próprio Claude */
 const IN_CLAUDE = !!(window.claude && window.claude.use) || !/(github\.io|^localhost|^127\.0\.0\.1)$/.test(location.hostname);
-const capUse = name => (window.claude && window.claude.use) ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
-let _sample, _downloads;
-const getSample = () => _sample || (_sample = capUse('sample'));
-const getDownloads = () => _downloads || (_downloads = capUse('downloads'));
+/* o Claude injeta window.claude um pouco depois de a página abrir: espera até 10 s e não guarda resposta vazia */
+async function capUse(name) {
+  for (let i = 0; i < 50 && !(window.claude && window.claude.use); i++) { if (!IN_CLAUDE) break; await new Promise(r => setTimeout(r, 200)); }
+  if (!(window.claude && window.claude.use)) return null;
+  try { return await window.claude.use(name); } catch (e) { return null; }
+}
+const _cap = {};
+async function getCap(name) { if (_cap[name]) return _cap[name]; const v = await capUse(name); if (v) _cap[name] = v; return v; }
+const getSample = () => getCap('sample');
+const getDownloads = () => getCap('downloads');
 const st = {
   brand: LSx.get(LS('brand')) || 'emergency',
   style: LSx.get(LS('style')) || 'classico',
@@ -400,6 +406,7 @@ async function claude(userText) {
       throw new Error((e && e.message) || 'Erro na IA.');
     }
   } else {
+    if (IN_CLAUDE) throw new Error('A IA do Claude não respondeu nesta página. Abra pelo link do claude.ai, logado na sua conta, e recarregue.');
     const key = LSx.get(LS('key'));
     if (!key) { openTab('ajustes'); $('#apiKey').focus(); throw new Error('Cole a chave da IA em Ajustes primeiro.'); }
     const { default: Anthropic } = await import('https://esm.sh/@anthropic-ai/sdk');
