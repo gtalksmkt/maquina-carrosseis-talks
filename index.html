@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Máquina de Carrosséis · Grupo Talks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous" />
+<link rel="stylesheet" href="arte.css?v=4" />
+<style>
+:root{--bk:#040405;--p1:#0d0d10;--p2:#141418;--ln:rgba(255,255,255,.09);--tx:#ECECEF;--mu:#8C8E97;--ac:#F51627;--acRGB:245,22,39;--acOn:#fff;
+  --fh:'Barlow Condensed',sans-serif;--fb:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bk);color:var(--tx);font-family:var(--fb);font-size:14px}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+.app{display:grid;grid-template-rows:64px 1fr;height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--ln);background:rgba(4,4,5,.8);position:relative;z-index:5}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--acRGB),.6),transparent)}
+.logo{display:flex;align-items:center;gap:10px;margin-right:6px}
+.logo b{font-family:var(--fh);font-size:21px;letter-spacing:1.2px;text-transform:uppercase;line-height:1}
+.logo small{display:block;font-size:10px;letter-spacing:2.2px;text-transform:uppercase;color:var(--mu);font-weight:600;margin-top:3px}
+.seg{display:flex;gap:3px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--ln)}
+.seg button{padding:7px 13px;border-radius:999px;font-weight:600;font-size:12.5px;color:var(--mu);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.seg button.on{background:rgba(var(--acRGB),.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(var(--acRGB),.55)}
+.seg .sw{width:10px;height:10px;border-radius:50%}
+.grow{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;font-family:var(--fh);font-weight:700;letter-spacing:.8px;text-transform:uppercase;font-size:14.5px;
+  border:1px solid var(--ln);background:rgba(255,255,255,.04);white-space:nowrap}
+.btn:hover{border-color:rgba(255,255,255,.25)}
+.btn.pri{background:linear-gradient(100deg,var(--ac),rgba(var(--acRGB),.7));border-color:transparent;color:var(--acOn);box-shadow:0 0 22px rgba(var(--acRGB),.35)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn svg{width:16px;height:16px}
+.main{display:grid;grid-template-columns:430px 1fr;min-height:0}
+.side{border-right:1px solid var(--ln);background:var(--p1);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:2px;padding:10px 10px 0}
+.tabs button{flex:1;padding:10px 4px;border-radius:12px 12px 0 0;font-family:var(--fh);font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:14px;color:var(--mu)}
+.tabs button.on{color:#fff;background:var(--p2);box-shadow:inset 0 2px 0 var(--ac)}
+.pane{flex:1;min-height:0;overflow:auto;background:var(--p2);padding:14px;display:none}
+.pane.on{display:flex;flex-direction:column;gap:12px}
+.lbl{font-family:var(--fh);font-weight:700;letter-spacing:1.6px;text-transform:uppercase;font-size:12.5px;color:var(--mu);display:flex;align-items:center;gap:8px}
+.lbl .grow{flex:1}
+.tools{display:flex;flex-wrap:wrap;gap:5px}
+.tools button{padding:5px 9px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid var(--ln);font-size:12px;color:#d6d6db}
+.tools button:hover{border-color:rgba(var(--acRGB),.6);color:#fff}
+textarea{width:100%;background:#09090b;border:1px solid var(--ln);border-radius:14px;padding:12px 13px;line-height:1.55;resize:vertical;outline:none}
+textarea:focus,input:focus,select:focus{border-color:rgba(var(--acRGB),.6)}
+#src{flex:1;min-height:340px;font-family:ui-monospace,Consolas,monospace;font-size:12.8px;resize:none}
+input[type=text],input[type=password],select{width:100%;background:#09090b;border:1px solid var(--ln);border-radius:10px;padding:9px 11px;outline:none}
+.hint{font-size:12px;color:var(--mu);line-height:1.5}
+.hint code{background:rgba(255,255,255,.07);padding:1px 5px;border-radius:5px;color:#e5e5ea;font-size:11.5px}
+.box{border:1px solid var(--ln);border-radius:14px;padding:12px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:9px}
+details.box summary{cursor:pointer;font-family:var(--fh);font-weight:700;letter-spacing:1.2px;text-transform:uppercase;font-size:13.5px}
+.row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:6px 10px;border-radius:999px;border:1px solid var(--ln);background:rgba(255,255,255,.03);font-size:12px;color:#d6d6db;text-align:left}
+.chips button:hover{border-color:rgba(var(--acRGB),.6)}
+.imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.imgs .im{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--ln);background:#09090b;aspect-ratio:1}
+.imgs .im img{width:100%;height:100%;object-fit:cover;display:block}
+.imgs .im.icon img{object-fit:contain;padding:14px}
+.imgs .im span{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;font-size:11px;background:rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imgs .im .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.7);font-size:13px;line-height:22px;text-align:center}
+.imgs .im .use{position:absolute;top:4px;left:4px;padding:2px 7px;border-radius:999px;background:var(--ac);color:var(--acOn);font-size:10.5px;font-weight:700;display:none}
+.imgs .im:hover .use{display:block}
+.drop{border:1.5px dashed rgba(255,255,255,.18);border-radius:14px;padding:18px;text-align:center;color:var(--mu);cursor:pointer}
+.drop.over,.drop:hover{border-color:var(--ac);color:#fff}
+.icons{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.icons button{aspect-ratio:1;border-radius:10px;border:1px solid var(--ln);background:rgba(255,255,255,.03);display:grid;place-items:center;color:var(--ac);padding:9px}
+.icons button:hover{border-color:var(--ac)}
+.icons svg{width:100%;height:100%}
+.log{display:flex;flex-direction:column;gap:6px}
+.log div{font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--ln)}
+.log div b{color:#fff}
+.log .err{border-color:rgba(255,80,80,.5);color:#ffb3b3}
+.stage{position:relative;overflow:auto;min-width:0;background:
+  radial-gradient(60% 50% at 80% 0%,rgba(var(--acRGB),.10),transparent 70%),
+  linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/40px 40px,
+  linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px) 0 0/40px 40px,#060607}
+.stagebar{position:sticky;top:0;left:0;z-index:3;display:flex;align-items:center;gap:12px;padding:12px 22px;background:linear-gradient(#060607,rgba(6,6,7,.0))}
+.stagebar input[type=range]{width:140px;accent-color:var(--ac)}
+.strip{display:flex;gap:26px;padding:10px 22px 40px;flex-wrap:wrap;align-items:flex-start}
+.slot{flex:none;display:flex;flex-direction:column;gap:8px}
+.slot .frame{position:relative;border-radius:10px;overflow:hidden;outline:2px solid transparent;outline-offset:4px;transition:outline-color .2s;cursor:pointer;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.slot.sel .frame{outline-color:var(--ac)}
+.slot.dragover .frame{outline-color:#fff;outline-style:dashed}
+.slot .frame>.art{transform-origin:0 0}
+.slot .meta{display:flex;align-items:center;gap:4px}
+.slot .meta .n{font-family:var(--fh);font-weight:700;letter-spacing:1px;font-size:14px;color:var(--mu);margin-right:auto}
+.slot .meta .n b{color:#fff}
+.slot .meta button{width:28px;height:28px;border-radius:8px;border:1px solid var(--ln);background:rgba(255,255,255,.03);display:grid;place-items:center;color:#cfcfd6}
+.slot .meta button:hover{border-color:rgba(var(--acRGB),.7);color:#fff}
+.slot .meta svg{width:15px;height:15px}
+.slot .warn{font-size:11.5px;color:#ffb86b}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);opacity:0;transition:.3s;background:#16161a;border:1px solid rgba(var(--acRGB),.5);padding:11px 18px;border-radius:999px;z-index:50;font-weight:600;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:sp 0.8s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.guide{font-size:12px;line-height:1.55;color:#cfcfd6}
+.guide table{width:100%;border-collapse:collapse}
+.guide td{padding:4px 4px;border-bottom:1px solid var(--ln);vertical-align:top}
+.guide td:first-child{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#fff}
+.q{width:20px;height:20px;border-radius:50%;border:1px solid rgba(var(--acRGB),.6);color:#fff;font-family:var(--fb);font-weight:700;font-size:11.5px;line-height:18px;text-align:center;letter-spacing:0;flex:none;background:rgba(var(--acRGB),.14)}
+.q:hover{background:var(--ac);color:var(--acOn)}
+#tour{position:fixed;inset:0;z-index:100}
+#tour .spot{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.74),0 0 0 2px var(--ac),0 0 30px rgba(var(--acRGB),.5);transition:all .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#tour .tip{position:fixed;width:380px;background:#121216;border:1px solid rgba(var(--acRGB),.5);border-radius:18px;padding:18px 18px 14px;box-shadow:0 20px 60px rgba(0,0,0,.6);transition:all .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:8px}
+#tour small{font-family:var(--fh);font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--ac);font-size:12.5px}
+#tour b{font-family:var(--fh);font-size:24px;letter-spacing:.5px;text-transform:uppercase;line-height:1.05}
+#tour p{margin:0 0 6px;line-height:1.55;color:#d4d4da;font-size:13.5px}
+#tour p code,#pop code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px;font-size:12px}
+#pop{position:fixed;z-index:90;width:340px;background:#121216;border:1px solid rgba(var(--acRGB),.5);border-radius:16px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.6);font-size:13px;line-height:1.55;color:#d4d4da}
+#pop b{display:block;font-family:var(--fh);font-size:19px;letter-spacing:.6px;text-transform:uppercase;color:#fff;margin-bottom:6px}
+#pop ul{margin:6px 0 0;padding-left:18px}#pop li{margin:3px 0}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo"><span id="logoFlor"></span><div><b>Máquina de Carrosséis</b><small>Grupo Talks · uso interno</small></div></div>
+    <div class="seg" id="segBrand"></div>
+    <div class="seg" id="segStyle"></div>
+    <div class="seg" id="segFmt"></div>
+    <button class="q" data-help="topo" title="Como funciona">?</button>
+    <div class="grow"></div>
+    <button class="btn" id="btnTour" title="Tutorial passo a passo">? Como usar</button>
+    <button class="btn" id="btnUndo" title="Desfazer a última alteração (montagem, IA ou botões dos cards)">↶ Desfazer</button>
+    <button class="btn pri" id="btnZip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg>Baixar todos</button>
+  </header>
+  <div class="main">
+    <aside class="side">
+      <nav class="tabs" id="tabs">
+        <button data-t="roteiro" class="on">Roteiro</button>
+        <button data-t="material">Montar</button>
+        <button data-t="imagens">Imagens</button>
+        <button data-t="ia">IA</button>
+        <button data-t="ajustes">Ajustes</button>
+      </nav>
+
+      <section class="pane on" id="p-roteiro">
+        <div class="lbl">Inserir <button class="q" data-help="roteiro" title="Como funciona">?</button><span class="grow"></span><span id="cardPos" style="color:#fff"></span></div>
+        <div class="tools" id="tools"></div>
+        <textarea id="src" spellcheck="false"></textarea>
+        <details class="box"><summary>Guia rápido do roteiro</summary><div class="guide" id="guide"></div></details>
+      </section>
+
+      <section class="pane" id="p-material">
+        <div class="lbl">Material do professor <button class="q" data-help="montar" title="Como funciona">?</button></div>
+        <div class="hint">Cole aqui o texto do jeito que o professor mandou (card 1, card 2…). A máquina separa os cards, cria a capa e aplica o padrão da marca. Depois é só ajustar.</div>
+        <textarea id="raw" rows="14" placeholder="Card 1 (capa): HINTS ou SUDBURY? Você está usando a ferramenta certa…&#10;&#10;Card 2: HINTS: nem toda vertigem é indicação!&#10;O HINTS deve ser aplicado…"></textarea>
+        <div class="row2">
+          <button class="btn pri" id="btnMontarIA">✦ Montar com IA</button>
+          <button class="btn" id="btnMontar">Montar sem IA</button>
+        </div>
+        <div class="hint">Sem IA: separa os cards por "Card 2", "Lâmina 3", "Slide 4" ou por linha com <code>---</code>. A primeira linha de cada card vira título; linhas com "-" ou "•" viram itens. Com IA: ela organiza o texto no padrão, escolhe destaques e ícones, sem inventar conteúdo.</div>
+      </section>
+
+      <section class="pane" id="p-imagens">
+        <div class="lbl">Fotos e ícones enviados <button class="q" data-help="imagens" title="Como funciona">?</button></div>
+        <label class="drop" id="drop">Arraste fotos e ícones aqui ou clique para escolher<input type="file" id="file" accept="image/*" multiple hidden /></label>
+        <div class="hint">Dica: arraste uma foto direto em cima de um card na prévia para usá-la ali. Em cada miniatura, <b>Usar</b> coloca a imagem no card selecionado (na capa vira foto de fundo; nos outros cards, foto dentro do card). Arquivos com "icone" ou "icon" no nome viram ícone.</div>
+        <div class="imgs" id="imgs"></div>
+        <div class="lbl" style="margin-top:6px">Ícones prontos <span class="grow"></span><span style="text-transform:none;letter-spacing:0;font-family:var(--fb);font-weight:500">clique = ícone do card selecionado</span></div>
+        <div class="icons" id="icons"></div>
+        <div class="hint">Qualquer ícone da biblioteca Lucide (lucide.dev/icons) funciona pelo nome: <code>@icone brain</code>. Em itens: <code>- {heart-pulse} Termo: texto</code>.</div>
+      </section>
+
+      <section class="pane" id="p-ia">
+        <div class="lbl">Pedir alteração <button class="q" data-help="ia" title="Como funciona">?</button></div>
+        <textarea id="ask" rows="4" placeholder="Ex.: deixa o card 3 mais curto e troca o título da capa por uma pergunta mais provocativa"></textarea>
+        <label class="row2 hint" style="gap:6px"><input type="checkbox" id="onlySel" /> Mexer só no card selecionado</label>
+        <div class="row2"><button class="btn pri" id="btnAsk">✦ Aplicar com IA</button><span id="aiState" class="hint"></span></div>
+        <div class="chips" id="quick"></div>
+        <div class="lbl" style="margin-top:4px">Histórico</div>
+        <div class="log" id="log"><div class="hint" style="background:none;border:none;padding:0">As alterações feitas pela IA aparecem aqui. "Desfazer" (lá em cima) volta a versão anterior.</div></div>
+      </section>
+
+      <section class="pane" id="p-ajustes">
+        <div class="box">
+          <div class="lbl">Perfil da marca</div>
+          <div class="hint">Nome e @ que aparecem no topo dos cards (salvos neste navegador).</div>
+          <input type="text" id="brandName" />
+          <input type="text" id="brandHandle" />
+        </div>
+        <div class="box">
+          <div class="lbl">Chave da IA (Claude) <button class="q" data-help="chave" title="Como funciona">?</button></div>
+          <div class="hint">Cada pessoa da equipe cola a própria chave da API da Anthropic. Ela fica salva só neste navegador e é enviada apenas para a Anthropic. Não use em computador compartilhado.</div>
+          <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off" />
+          <div class="row2"><button class="btn" id="btnForget">Esquecer chave</button><span class="hint">Modelo: Claude Opus 5.5</span></div>
+        </div>
+        <div class="box">
+          <div class="lbl">Projeto</div>
+          <div class="hint">O carrossel atual fica salvo automaticamente neste navegador. Para mandar para outra pessoa da equipe, salve o arquivo do projeto (leva textos e imagens).</div>
+          <div class="row2">
+            <button class="btn" id="btnSave">Salvar arquivo</button>
+            <label class="btn">Abrir arquivo<input type="file" id="openFile" accept=".json,.carrossel" hidden /></label>
+            <button class="btn" id="btnNew">Novo em branco</button>
+            <button class="btn" id="btnDemo">Exemplo</button>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <section class="stage" id="stage">
+      <div class="stagebar">
+        <span class="lbl">Prévia <button class="q" data-help="previa" title="Como funciona">?</button></span>
+        <input type="range" id="zoom" min="0.2" max="0.6" step="0.01" value="0.34" />
+        <span class="hint" id="info"></span>
+      </div>
+      <div class="strip" id="strip"></div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="tour" class="hidden"><div class="spot"></div><div class="tip"><small id="tStep"></small><b id="tTitle"></b><p id="tText"></p><div class="row2"><button class="btn" id="tSkip">Pular</button><span class="grow"></span><button class="btn" id="tBack">Voltar</button><button class="btn pri" id="tNext">Próximo</button></div></div></div>
+<div id="pop" class="hidden"></div>
+<script type="module" src="app.js?v=4"></script>
+</body>
+</html>
