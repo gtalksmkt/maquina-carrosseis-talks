@@ -191,3 +191,4 @@
 .gl .glogo .wm b{display:block;font-weight:600;margin-top:1px}
 /* arco vetorial da capa clássica */
 .cl .cv .arc3{position:absolute;left:-114px;top:-82px;height:calc(100% + 118px);width:auto;aspect-ratio:1070/934;overflow:visible}
+.cl .it .bl{flex:none;width:.4em;height:.4em;border-radius:50%;background:var(--ac);margin:.52em .1em 0 0}

@@ -144,7 +144,7 @@ function blocksHTML(c) {
     if (b.t === 'h1') out.push(`<h1>${fmt(b.x)}</h1>`);
     else if (b.t === 'h2') out.push(`<h2>${fmt(b.x)}</h2>`);
     else if (b.t === 'p') out.push(`<p>${fmt(b.x)}</p>`);
-    else if (b.t === 'list') out.push(`<div class="list">${b.items.map(i => `<div class="it">${i.ic ? `<span class="ic">${iconSvg(i.ic)}</span>` : i.num ? `<span class="nb">${esc(i.num)}</span>` : st.style === 'glass' ? '<span class="bl"></span>' : ''}<div>${i.tm ? `<span class="tm">${fmt(i.tm)}</span> ` : ''}${fmt(i.tx)}</div></div>`).join('')}</div>`);
+    else if (b.t === 'list') out.push(`<div class="list">${b.items.map(i => `<div class="it">${i.ic ? `<span class="ic">${iconSvg(i.ic)}</span>` : i.num ? `<span class="nb">${esc(i.num)}</span>` : (st.style === 'glass' || !i.tm) ? '<span class="bl"></span>' : ''}<div>${i.tm ? `<span class="tm">${fmt(i.tm)}</span> ` : ''}${fmt(i.tx)}</div></div>`).join('')}</div>`);
     else if (b.t === 'rows') out.push(`<div class="rows">${b.items.map(r => `<div class="row">${r.lv ? `<span style="color:var(--ac)">${DOT(r.lv)}</span>` : ''}<span class="lb">${fmt(r.lb)}</span>${r.v ? `<span class="pv${r.hl ? ' hl' : ''}">${fmt(r.v)}</span>` : ''}</div>`).join('')}</div>`);
     else if (b.t === 'stats') out.push(`<div class="stats">${b.items.map(s => `<div class="st"><small>${fmt(s.lb || '')}</small><strong>${fmt(s.v || '')}</strong>${s.n ? `<i>${fmt(s.n)}</i>` : ''}</div>`).join('')}</div>`);
     else if (b.t === 'co') out.push(`<div class="co">${st.style === 'glass' ? ARROW_C : ARROW}<span>${fmt(b.x)}</span></div>`);
@@ -308,28 +308,38 @@ const GUIDE = [['---', 'Separa um card do outro'], ['# Título *cor*', 'Título.
 
 /* ---------------- Montagem sem IA ---------------- */
 function montarSemIA(raw) {
-  raw = raw.replace(/\r/g, '').trim(); if (!raw) return '';
-  let parts;
+  raw = raw.replace(/\r/g, '').replace(/[️‍]/g, '').trim(); if (!raw) return '';
+  // cabeçalhos soltos que os professores usam ("# CONTEÚDO:", "Cards:")
+  const HEAD = /^[#*\s]*(conte[úu]do|cards?|flash\s*cards?|roteiro|texto|carross[eé]l|l[âa]minas?|slides?)\s*:?\s*\**\s*$/i;
+  // marcador de card: "Card 2", "🎴 FLASHCARD 1:", "Lâmina 3 -", "Slide 4)", "**Card 5**"
+  const MARK = /^[^\p{L}\p{N}\n]*(?:flash\s*card|card|cart[ãa]o|l[âa]mina|slide|p[áa]gina|tela|post|parte)\s*(?:n[ºo°.]?\s*)?0?\d+\s*(\([^)\n]*\))?\s*\**\s*[:.\-–—)]?\**[ \t]*/gimu;
+  let parts, capaMarcada = false, temPre = false;
   if (SEP.test(raw)) parts = splitChunks(raw);
   else {
-    const re = /^\s*(?:card|cart[ãa]o|l[âa]mina|slide|p[áa]gina|tela|post)\s*0?\d+\s*(?:\([^)]*\))?\s*[:.\-–—]?\s*/gim;
-    const idx = []; let m; while ((m = re.exec(raw))) idx.push([m.index, m[0].length]);
+    const idx = []; let m; while ((m = MARK.exec(raw))) { idx.push([m.index, m[0].length]); if (idx.length === 1 && /capa/i.test(m[1] || '')) capaMarcada = true; }
     if (idx.length) {
       parts = idx.map(([p, l], k) => raw.slice(p + l, k + 1 < idx.length ? idx[k + 1][0] : raw.length));
-      const pre = raw.slice(0, idx[0][0]).trim(); if (pre) parts.unshift(pre);
+      const pre = raw.slice(0, idx[0][0]).split('\n').filter(l => !HEAD.test(l)).join('\n').trim();
+      if (pre) { parts.unshift(pre); temPre = true; }
     } else parts = raw.split(/\n\s*\n\s*\n/);
   }
-  return joinChunks(parts.map((p, k) => {
-    const lines = p.split('\n').map(l => l.trim()).filter(Boolean);
+  const clean = l => l.replace(/^[\p{Extended_Pictographic}\s]+/u, '').replace(/^\*\*(.+)\*\*$/, '$1').replace(/^(t[íi]tulo|subt[íi]tulo|tema)\s*:\s*/i, '').trim();
+  const bullet = l => l.replace(/^(?:[*•●▪◦‣∙→➔➜✓✔✅☑–—-]|\p{Extended_Pictographic})\s+/u, '- ');
+  const cards = parts.map(p => p.split('\n').map(l => l.trim()).filter(l => l && !HEAD.test(l)));
+  // capa: o texto antes do 1º card, ou o card marcado "(capa)", ou um 1º card curto sem itens
+  const first = cards[0] || [];
+  const firstIsCapa = temPre || capaMarcada || (SEP.test(raw)) || (first.length <= 2 && !first.some(l => /^([*•●▪\-–]|\d+[.)])\s/.test(l)));
+  if (!firstIsCapa) cards.unshift(['Título da capa', 'Subtítulo da capa']);
+  return joinChunks(cards.map((lines, k) => {
     if (!lines.length) return '';
-    const out = [];
-    if (k === 0) { out.push('@capa'); }
-    const isMark = l => /^([#=>!_\[@]|[-•–]\s|\d+[.)]\s)/.test(l);
-    lines.forEach((l, j) => {
-      if (isMark(l)) { out.push(l.replace(/^•\s*/, '- ')); return; }
-      if (j === 0) { out.push('# ' + l); return; }
-      if (/^.{2,45}:$/.test(l)) { out.push('## ' + l); return; }
-      out.push(l);
+    const out = k === 0 ? ['@capa'] : [];
+    const isMark = l => /^([#=>!_\[@]|-\s|\d+[.)]\s)/.test(l);
+    lines.forEach((l0, j) => {
+      const l = bullet(l0);
+      if (isMark(l) && !(j === 0 && /^#\s/.test(l))) { out.push(l); return; }
+      if (j === 0) { out.push('# ' + clean(l.replace(/^#+\s*/, ''))); return; }
+      if (/^.{2,45}:$/.test(l)) { out.push('## ' + clean(l)); return; }
+      out.push(k === 0 ? clean(l) : l);
     });
     return out.join('\n');
   }).filter(Boolean));
