@@ -6,13 +6,13 @@
 /* ---------------- Marcas ---------------- */
 const BRANDS = {
   emergency: { nome: 'Emergency Talks', w1: 'emergency', handle: '@emergency.talks', area: 'Medicina de Emergência',
-    acD: '#FF0E23', acL: '#E8001A', acF: '#FF0E23', acOn: '#FFFFFF', rgb: '255,14,35' },
+    acD: '#F51627', acL: '#E3121F', acF: '#F51627', acOn: '#FFFFFF', rgb: '245,22,39' },
   intensive: { nome: 'Intensive Talks', w1: 'intensive', handle: '@intensivetalks', area: 'Medicina Intensiva',
-    acD: '#1CFF00', acL: '#159E00', acF: '#1CFF00', acOn: '#0A0A0A', rgb: '28,255,0' },
+    acD: '#92FF29', acL: '#3D9A00', acF: '#92FF29', acOn: '#0A0A0A', rgb: '146,255,41' },
   ped: { nome: 'Ped Talks', w1: 'ped', handle: '@pedtalks', area: 'Pediatria',
-    acD: '#2E8BFF', acL: '#0075F6', acF: '#0075F6', acOn: '#FFFFFF', rgb: '0,117,246' },
+    acD: '#2E8BFF', acL: '#0074F2', acF: '#0074F2', acOn: '#FFFFFF', rgb: '0,116,242' },
   clinic: { nome: 'Clinic Talks', w1: 'clinic', handle: '@clinictalks', area: 'Clínica Médica',
-    acD: '#F8EF00', acL: '#8A8400', acF: '#F8EF00', acOn: '#0A0A0A', rgb: '248,239,0' }
+    acD: '#F5EE16', acL: '#857F00', acF: '#F5EE16', acOn: '#0A0A0A', rgb: '245,238,22' }
 };
 const STYLES = { classico: 'Clássico', glass: 'Talks Glass' };
 const FORMATS = { feed: [1080, 1350, '4:5'], quadrado: [1080, 1080, '1:1'], story: [1080, 1920, '9:16'] };
@@ -42,13 +42,21 @@ const ICONS = [['heart-pulse', 'Coração'], ['brain', 'Cérebro'], ['stethoscop
 /* ---------------- Estado ---------------- */
 const $ = s => document.querySelector(s);
 const LS = k => 'mcTalks_' + k;
+/* armazenamento seguro (dentro do Claude o navegador pode recusar) */
+const LSx = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+/* rodando dentro do Claude (artifact)? Lá a IA e o download vêm do próprio Claude */
+const IN_CLAUDE = !!(window.claude && window.claude.use) || !/(github\.io|^localhost|^127\.0\.0\.1)$/.test(location.hostname);
+const capUse = name => (window.claude && window.claude.use) ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
+let _sample, _downloads;
+const getSample = () => _sample || (_sample = capUse('sample'));
+const getDownloads = () => _downloads || (_downloads = capUse('downloads'));
 const st = {
-  brand: localStorage.getItem(LS('brand')) || 'emergency',
-  style: localStorage.getItem(LS('style')) || 'classico',
-  fmt: localStorage.getItem(LS('fmt')) || 'feed',
+  brand: LSx.get(LS('brand')) || 'emergency',
+  style: LSx.get(LS('style')) || 'classico',
+  fmt: LSx.get(LS('fmt')) || 'feed',
   sel: 0, images: [], undo: [], cards: []
 };
-const profile = JSON.parse(localStorage.getItem(LS('profile')) || '{}');
+const profile = JSON.parse(LSx.get(LS('profile')) || '{}');
 const brandOf = () => ({ ...BRANDS[st.brand], ...(profile[st.brand] || {}) });
 
 /* ---------------- Imagens (IndexedDB) ---------------- */
@@ -71,18 +79,20 @@ const imgUrl = name => {
 };
 
 /* ---------------- Ícones Lucide ---------------- */
-const icoCache = JSON.parse(localStorage.getItem(LS('icons')) || '{}');
+const icoCache = JSON.parse(LSx.get(LS('icons')) || '{}');
 const icoWait = {};
 function iconSvg(name) {
   name = String(name || '').trim().toLowerCase();
   const up = imgUrl(name);
   if (up) return `<img src="${up}" alt="">`;
+  if (window.ICONS_SVG && ICONS_SVG[name]) return ICONS_SVG[name];
   if (icoCache[name]) return icoCache[name];
+  if (IN_CLAUDE) return '<span class="ico-ph"></span>'; // dentro do Claude a página não baixa nada de fora
   if (!icoWait[name]) icoWait[name] = fetch(`https://cdn.jsdelivr.net/npm/lucide-static@0.469.0/icons/${encodeURIComponent(name)}.svg`)
     .then(r => r.ok ? r.text() : Promise.reject())
     .then(t => {
       icoCache[name] = t.replace(/<!--[\s\S]*?-->/g, '').replace(/\s(width|height|class)="[^"]*"/g, '').trim();
-      try { localStorage.setItem(LS('icons'), JSON.stringify(icoCache)); } catch (e) {}
+      try { LSx.set(LS('icons'), JSON.stringify(icoCache)); } catch (e) {}
       scheduleRender();
     }).catch(() => { icoCache[name] = '<span class="ico-ph"></span>'; scheduleRender(); });
   return '<span class="ico-ph"></span>';
@@ -243,7 +253,7 @@ function render() {
   strip.querySelectorAll('.slot').forEach(sl => fitArt(sl.querySelector('.art'), sl.querySelector('.warn')));
   $('#info').textContent = `${n} cards · ${STYLES[st.style]} · ${W}×${H}`;
   updatePos();
-  localStorage.setItem(LS('src'), src.value);
+  LSx.set(LS('src'), src.value);
 }
 const SV = {
   tema: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>',
@@ -362,7 +372,7 @@ SINTAXE DO ROTEIRO
 - ! Atenção: texto   alerta
 - _ texto   nota de rodapé pequena
 - ![nome-da-foto]   foto dentro do card
-Ícones são nomes da biblioteca Lucide (ex.: heart-pulse, brain, stethoscope, syringe, pill, activity, eye, ear, triangle-alert, circle-check, lightbulb, clock, calculator, chart-column, users, siren, wind, droplet, thermometer, microscope).
+Ícones: use SOMENTE estes nomes: ${ICONS.map(i => i[0]).join(", ")}.
 
 PADRÃO EDITORIAL
 - Capa: título curto e forte (de 2 a 6 palavras, pode ser pergunta) com 1 ou 2 palavras em *cor*, e 1 linha de subtítulo.
@@ -379,19 +389,31 @@ Responda exatamente neste formato, sem nada antes ou depois:
 <resumo>(uma ou duas frases dizendo o que você fez)</resumo>`;
 
 async function claude(userText) {
-  const key = localStorage.getItem(LS('key'));
-  if (!key) { openTab('ajustes'); $('#apiKey').focus(); throw new Error('Cole a chave da IA em Ajustes primeiro.'); }
-  const { default: Anthropic } = await import('https://esm.sh/@anthropic-ai/sdk');
-  const client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true });
-  const params = { model: 'claude-opus-5-5', max_tokens: 16000, output_config: { effort: 'medium' }, system: SYSTEM, messages: [{ role: 'user', content: userText }] };
-  let msg;
-  try { msg = await client.beta.messages.create({ ...params, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }); }
-  catch (e) { if (e && e.status === 400) msg = await client.messages.create(params); else throw e; }
-  if (msg.stop_reason === 'refusal') throw new Error('A IA não aceitou este pedido. Reformule e tente de novo.');
-  const text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  let text, cut = false;
+  const sample = await getSample();
+  if (sample) {
+    // dentro do Claude: usa o Claude da conta de quem abriu a página (pede autorização na 1ª vez)
+    try { const r = await sample(`${SYSTEM}\n\n---\n\n${userText}`, { modelTier: 'complex', cache: false }); text = r.text || ''; cut = !!r.truncated; }
+    catch (e) {
+      if (e && e.code === 'not_granted') throw new Error('A IA não foi autorizada nesta página. Clique de novo e permita o uso do Claude.');
+      if (e && e.code === 'rate_limited') throw new Error('O limite de uso do Claude da sua conta foi atingido. Tente de novo mais tarde.');
+      throw new Error((e && e.message) || 'Erro na IA.');
+    }
+  } else {
+    const key = LSx.get(LS('key'));
+    if (!key) { openTab('ajustes'); $('#apiKey').focus(); throw new Error('Cole a chave da IA em Ajustes primeiro.'); }
+    const { default: Anthropic } = await import('https://esm.sh/@anthropic-ai/sdk');
+    const client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true });
+    const params = { model: 'claude-opus-5-5', max_tokens: 16000, output_config: { effort: 'medium' }, system: SYSTEM, messages: [{ role: 'user', content: userText }] };
+    let msg;
+    try { msg = await client.beta.messages.create({ ...params, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }); }
+    catch (e) { if (e && e.status === 400) msg = await client.messages.create(params); else throw e; }
+    if (msg.stop_reason === 'refusal') throw new Error('A IA não aceitou este pedido. Reformule e tente de novo.');
+    text = msg.content.filter(b => b.type === 'text').map(b => b.text).join(''); cut = msg.stop_reason === 'max_tokens';
+  }
   const r = text.match(/<roteiro>\s*([\s\S]*?)\s*<\/roteiro>/), s = text.match(/<resumo>\s*([\s\S]*?)\s*<\/resumo>/);
+  if (cut) throw new Error('A resposta ficou longa demais. Peça em partes.');
   if (!r) throw new Error('A resposta da IA veio fora do formato. Tente de novo.');
-  if (msg.stop_reason === 'max_tokens') throw new Error('A resposta ficou longa demais. Peça em partes.');
   return { roteiro: r[1].trim() + '\n', resumo: s ? s[1].trim() : 'Alteração aplicada.' };
 }
 const imgList = () => st.images.length ? 'Imagens disponíveis (use pelo nome): ' + st.images.map(i => `${i.name} (${i.kind})`).join(', ') : 'Nenhuma imagem enviada ainda.';
@@ -418,7 +440,10 @@ async function pngOf(i) {
   await document.fonts.ready;
   return domToBlob(art, { width: W, height: H, scale: 1, type: 'image/png' });
 }
-function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+async function download(blob, name) {
+  const d = await getDownloads();
+  if (d) { try { await d.save({ filename: name, data: blob }); } catch (e) { toast("Download não concluído."); } return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 async function exportOne(i) { toast('Gerando PNG…'); try { download(await pngOf(i), `${baseName()}-${st.fmt}-${String(i + 1).padStart(2, '0')}.png`); } catch (e) { console.error(e); toast('Não consegui gerar o PNG.'); } }
 async function exportAll(btn) {
   const old = btn.innerHTML; btn.disabled = true;
@@ -476,11 +501,11 @@ function applyChrome() {
   $('#icons').innerHTML = ICONS.map(([n, l]) => `<button data-ic="${n}" title="${l} · ${n}">${iconSvg(n)}</button>`).join('');
 }
 
-$('#segBrand').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.brand = b.dataset.b; localStorage.setItem(LS('brand'), st.brand); applyChrome(); render(); };
-$('#segStyle').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.style = b.dataset.s; localStorage.setItem(LS('style'), st.style); applyChrome(); render(); };
-$('#segFmt').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.fmt = b.dataset.f; localStorage.setItem(LS('fmt'), st.fmt); applyChrome(); render(); };
+$('#segBrand').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.brand = b.dataset.b; LSx.set(LS('brand'), st.brand); applyChrome(); render(); };
+$('#segStyle').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.style = b.dataset.s; LSx.set(LS('style'), st.style); applyChrome(); render(); };
+$('#segFmt').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.fmt = b.dataset.f; LSx.set(LS('fmt'), st.fmt); applyChrome(); render(); };
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) openTab(b.dataset.t); };
-$('#zoom').oninput = () => { localStorage.setItem(LS('zoom'), $('#zoom').value); render(); };
+$('#zoom').oninput = () => { LSx.set(LS('zoom'), $('#zoom').value); render(); };
 src.addEventListener('input', () => { scheduleRender(); });
 ['keyup', 'click'].forEach(ev => src.addEventListener(ev, () => { const i = caretCard(); if (i !== st.sel) { select(i); const sl = strip.querySelector(`.slot[data-i="${i}"]`); sl && sl.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } }));
 src.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '  '); } });
@@ -494,7 +519,7 @@ strip.addEventListener('click', e => {
   if (act === 'esq' && i > 0) { [ch[i - 1], ch[i]] = [ch[i], ch[i - 1]]; st.sel = i - 1; }
   else if (act === 'dir' && i < ch.length - 1) { [ch[i + 1], ch[i]] = [ch[i], ch[i + 1]]; st.sel = i + 1; }
   else if (act === 'dup') { ch.splice(i + 1, 0, ch[i].replace(/^\s*@capa.*$/im, '')); st.sel = i + 1; }
-  else if (act === 'del') { if (ch.length < 2 || !confirm(`Excluir o card ${i + 1}? (dá para voltar com Desfazer)`)) return; ch.splice(i, 1); }
+  else if (act === 'del') { if (ch.length < 2) return toast('O carrossel precisa de pelo menos 1 card.'); ch.splice(i, 1); toast(`Card ${i + 1} excluído. Desfazer volta.`); }
   else return;
   setSrc(joinChunks(ch));
 });
@@ -537,10 +562,10 @@ $('#btnAsk').onclick = e => {
   const only = $('#onlySel').checked;
   runAI(e.currentTarget, `${ctxLine()}\n${imgList()}\nCard selecionado na tela: ${st.sel + 1}.\n\nPEDIDO: ${ask}${only ? `\nAltere SOMENTE o card ${st.sel + 1}; os demais devem voltar exatamente iguais.` : ''}\n\nROTEIRO ATUAL:\n${src.value}`, ask);
 };
-$('#apiKey').value = localStorage.getItem(LS('key')) || '';
-$('#apiKey').onchange = () => { const v = $('#apiKey').value.trim(); v ? localStorage.setItem(LS('key'), v) : localStorage.removeItem(LS('key')); toast(v ? 'Chave salva neste navegador.' : 'Chave removida.'); };
-$('#btnForget').onclick = () => { localStorage.removeItem(LS('key')); $('#apiKey').value = ''; toast('Chave apagada deste navegador.'); };
-const saveProfile = () => { profile[st.brand] = { nome: $('#brandName').value.trim() || BRANDS[st.brand].nome, handle: $('#brandHandle').value.trim() || BRANDS[st.brand].handle }; localStorage.setItem(LS('profile'), JSON.stringify(profile)); render(); };
+$('#apiKey').value = LSx.get(LS('key')) || '';
+$('#apiKey').onchange = () => { const v = $('#apiKey').value.trim(); v ? LSx.set(LS('key'), v) : LSx.del(LS('key')); toast(v ? 'Chave salva neste navegador.' : 'Chave removida.'); };
+$('#btnForget').onclick = () => { LSx.del(LS('key')); $('#apiKey').value = ''; toast('Chave apagada deste navegador.'); };
+const saveProfile = () => { profile[st.brand] = { nome: $('#brandName').value.trim() || BRANDS[st.brand].nome, handle: $('#brandHandle').value.trim() || BRANDS[st.brand].handle }; LSx.set(LS('profile'), JSON.stringify(profile)); render(); };
 $('#brandName').onchange = saveProfile; $('#brandHandle').onchange = saveProfile;
 
 $('#btnSave').onclick = () => download(new Blob([JSON.stringify({ app: 'maquina-carrosseis-talks', v: 1, brand: st.brand, style: st.style, fmt: st.fmt, roteiro: src.value, images: st.images })], { type: 'application/json' }), `${baseName()}.carrossel.json`);
@@ -550,12 +575,12 @@ $('#openFile').onchange = async e => {
     const d = JSON.parse(await f.text()); if (d.app !== 'maquina-carrosseis-talks') throw 0;
     for (const im of d.images || []) { if (!st.images.some(i => i.name === im.name)) { st.images.push(im); await idb.put(im); } }
     Object.assign(st, { brand: d.brand || st.brand, style: d.style || st.style, fmt: d.fmt || st.fmt });
-    ['brand', 'style', 'fmt'].forEach(k => localStorage.setItem(LS(k), st[k]));
+    ['brand', 'style', 'fmt'].forEach(k => LSx.set(LS(k), st[k]));
     drawImgs(); applyChrome(); setSrc(d.roteiro || ''); toast('Projeto aberto.');
   } catch (_) { toast('Arquivo inválido.'); }
   e.target.value = '';
 };
-$('#btnNew').onclick = () => { if (confirm('Começar um carrossel em branco? (dá para voltar com Desfazer)')) { setSrc('@capa\n# Título da *capa*\nSubtítulo da capa\n\n---\n\n# Título do card *destaque*\nTexto do card.\n'); st.sel = 0; } };
+$('#btnNew').onclick = () => { { toast('Carrossel em branco. Desfazer volta o anterior.'); setSrc('@capa\n# Título da *capa*\nSubtítulo da capa\n\n---\n\n# Título do card *destaque*\nTexto do card.\n'); st.sel = 0; } };
 $('#btnDemo').onclick = () => setSrc(DEMO);
 
 /* ---------------- Exemplo (o carrossel HINTS × Sudbury) ---------------- */
@@ -637,6 +662,11 @@ const HELP = {
   chave: ['Chave da IA', 'A IA é o Claude (Anthropic). Cada pessoa usa a própria chave da API, criada em console.anthropic.com. Ela fica guardada só neste navegador. Em computador compartilhado, use "Esquecer chave" ao terminar.'],
   previa: ['Prévia', '<ul><li>Clique num card para ir até o texto dele no roteiro.</li><li>Botões embaixo: claro/escuro, mover, duplicar, excluir, baixar PNG.</li><li>Arraste uma foto em cima do card para aplicar.</li><li>A régua ao lado de "Prévia" muda o tamanho de visualização.</li><li>Aviso em laranja = texto grande demais para o card.</li></ul>']
 };
+if (IN_CLAUDE) {
+  document.body.classList.add('in-claude');
+  TOUR[7].text = 'Escreva como se fosse para uma pessoa: "deixa o card 3 mais curto", "capa mais chamativa". A IA usa o <b>Claude da sua própria conta</b>: na primeira vez ele pede sua autorização. <b>Desfazer</b> volta qualquer mudança.';
+  HELP.montar[1] = HELP.montar[1].replace('Precisa de internet e da chave em Ajustes.', 'Usa o Claude da sua conta (na primeira vez pede autorização).');
+}
 let tourI = 0;
 function tourShow() {
   const s = TOUR[tourI], tour = $('#tour'), spot = tour.querySelector('.spot'), tip = tour.querySelector('.tip');
@@ -658,7 +688,7 @@ function tourShow() {
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
   });
 }
-function tourEnd() { $('#tour').classList.add('hidden'); localStorage.setItem(LS('tour'), '1'); openTab('roteiro'); }
+function tourEnd() { $('#tour').classList.add('hidden'); LSx.set(LS('tour'), '1'); openTab('roteiro'); }
 $('#tNext').onclick = () => { if (tourI < TOUR.length - 1) { tourI++; tourShow(); } else tourEnd(); };
 $('#tBack').onclick = () => { if (tourI > 0) { tourI--; tourShow(); } };
 $('#tSkip').onclick = tourEnd;
@@ -683,11 +713,11 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.MC = {
 
 /* ---------------- Início ---------------- */
 (async () => {
-  $('#zoom').value = localStorage.getItem(LS('zoom')) || 0.34;
+  $('#zoom').value = LSx.get(LS('zoom')) || 0.34;
   try { st.images = await idb.all() || []; } catch (e) { st.images = []; }
   drawImgs(); applyChrome();
-  src.value = localStorage.getItem(LS('src')) || DEMO;
+  src.value = LSx.get(LS('src')) || DEMO;
   render();
   document.fonts.ready.then(render);
-  if (!localStorage.getItem(LS("tour"))) setTimeout(() => { tourI = 0; tourShow(); }, 700);
+  if (!LSx.get(LS("tour"))) setTimeout(() => { tourI = 0; tourShow(); }, 700);
 })();

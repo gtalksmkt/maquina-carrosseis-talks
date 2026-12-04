@@ -5,13 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow" />
 <title>Máquina de Carrosséis · Grupo Talks</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous" />
-<link rel="stylesheet" href="arte.css?v=5" />
+<link rel="stylesheet" href="arte.css?v=6" />
 <style>
 :root{--bk:#040405;--p1:#0d0d10;--p2:#141418;--ln:rgba(255,255,255,.09);--tx:#ECECEF;--mu:#8C8E97;--ac:#F51627;--acRGB:245,22,39;--acOn:#fff;
-  --fh:'Barlow Condensed',sans-serif;--fb:'Inter',system-ui,sans-serif}
+  --fh:LG,system-ui,sans-serif;--fb:LG,system-ui,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bk);color:var(--tx);font-family:var(--fb);font-size:14px}
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
@@ -114,6 +111,7 @@ details.box summary{cursor:pointer;font-family:var(--fh);font-weight:700;letter-
 #pop{position:fixed;z-index:90;width:340px;background:#121216;border:1px solid rgba(var(--acRGB),.5);border-radius:16px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.6);font-size:13px;line-height:1.55;color:#d4d4da}
 #pop b{display:block;font-family:var(--fh);font-size:19px;letter-spacing:.6px;text-transform:uppercase;color:#fff;margin-bottom:6px}
 #pop ul{margin:6px 0 0;padding-left:18px}#pop li{margin:3px 0}
+.only-claude{display:none}.in-claude .only-claude{display:flex}.in-claude .only-key{display:none!important}
 .hidden{display:none!important}
 </style>
 </head>
@@ -185,7 +183,8 @@ details.box summary{cursor:pointer;font-family:var(--fh);font-weight:700;letter-
           <input type="text" id="brandName" />
           <input type="text" id="brandHandle" />
         </div>
-        <div class="box">
+        <div class="box only-claude"><div class="lbl">IA (Claude)</div><div class="hint">Nesta versão a IA usa o Claude da <b>sua própria conta</b>, sem chave. Na primeira vez que você clicar em um botão de IA, o Claude pede sua autorização. O uso conta no limite do seu plano.</div></div>
+        <div class="box only-key">
           <div class="lbl">Chave da IA (Claude) <button class="q" data-help="chave" title="Como funciona">?</button></div>
           <div class="hint">Cada pessoa da equipe cola a própria chave da API da Anthropic. Ela fica salva só neste navegador e é enviada apenas para a Anthropic. Não use em computador compartilhado.</div>
           <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off" />
@@ -217,6 +216,7 @@ details.box summary{cursor:pointer;font-family:var(--fh);font-weight:700;letter-
 <div class="toast" id="toast"></div>
 <div id="tour" class="hidden"><div class="spot"></div><div class="tip"><small id="tStep"></small><b id="tTitle"></b><p id="tText"></p><div class="row2"><button class="btn" id="tSkip">Pular</button><span class="grow"></span><button class="btn" id="tBack">Voltar</button><button class="btn pri" id="tNext">Próximo</button></div></div></div>
 <div id="pop" class="hidden"></div>
-<script type="module" src="app.js?v=5"></script>
+<script src="icons.js?v=1"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>
